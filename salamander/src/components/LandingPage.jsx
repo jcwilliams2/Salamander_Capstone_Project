@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { API } from '../lib/api'
+import { LandingBrand } from './Brand'
 
 function formatWeek(iso) {
     const [y, m, d] = String(iso || '').split('-').map(Number)
@@ -54,10 +55,11 @@ function LandingPage({ signedIn = false }) {
     return (
         <div className="landing">
             <section className="landing-hero">
-                <h1>Find your next favorite book</h1>
+                <LandingBrand />
+                <h1>A reading list that explains itself</h1>
                 <p className="landing-lead">
-                    Salamander recommends books you're likely to love and tells you why. Rate what you've read, 
-                    keep track of what you're reading, and discover books beyond your usual shelf.
+                    Rate what you've read, keep track of what you're reading, 
+                    and discover books beyond your usual shelf.
                 </p>
                 <p className="landing-actions">
                     {signedIn ? (

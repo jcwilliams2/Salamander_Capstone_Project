@@ -5,7 +5,7 @@ import { EXPLORE_LEVELS } from './lib/exploreLevels'
 import PublicApp from './components/PublicApp'
 import ReturnTo from './components/ReturnTo'
 import Onboarding from './components/Onboarding'
-import { Routes, Route, NavLink, Navigate, useLocation, Link } from 'react-router-dom'
+import { Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
 import WantToReadPage from './components/WantToReadPage'
 import CatalogPage from './components/CatalogPage'
 import BookCardGrid from './components/BookCardGrid'
@@ -20,6 +20,7 @@ import SurveyPage from './components/SurveyPage'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
 import LandingPage from './components/LandingPage'
+import Brand from './components/Brand'
 import { applyTheme, DEFAULT_THEME } from './theme/themes'
 
 const navStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal'})
@@ -163,7 +164,7 @@ function App() {
   return (
       <div>
         <nav className="app-nav">
-          <Link to="/welcome" style={{ textDecoration: 'none', color: 'inherit' }}><strong>Salamander</strong></Link>
+          <Brand to="/welcome" />
           <NavLink to="/" end style={navStyle}>Recommendations</NavLink>
           <NavLink to="/catalog" style={navStyle}>Catalog</NavLink>
           {!isAnonymous && <NavLink to="/library" style={navStyle}>Library</NavLink>}

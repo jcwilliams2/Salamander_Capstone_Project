@@ -1,6 +1,7 @@
 import  { useLayoutEffect } from 'react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import LandingPage from './LandingPage'
+import Brand from './Brand'
 import Login from './Login'
 import Signup from './Signup'
 import BookPage from './BookPage'
@@ -18,9 +19,7 @@ function PublicApp({ onStudy }) {
     return (
         <div>
             <nav className="app-nav">
-                <Link to="/" style={{ textDecoration: 'none', color: 'inherit' }}>
-                    <strong>Salamander</strong>
-                </Link>
+                <Brand to="/" />
                 <Link to={{ pathname: '/login', search }}>Log in</Link>
                 <Link to={{ pathname: '/signup', search }}>Sign up</Link>
             </nav>

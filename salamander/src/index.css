@@ -189,7 +189,7 @@ option:checked {
 .landing-hero h1 {
   font-size: 44px;
   letter-spacing: -1px;
-  margin: 0 0 16px;
+  margin: 0 0 24px;
   @media (max-width: 1024px) {
     font-size: 32px;
   }
@@ -308,4 +308,81 @@ option:checked {
   margin-top: 24px;
   font-size: 0.8em;
   color: var(--text-muted);
+}
+
+/* ---- Logo and wordmark ---- */
+.logo-mark {
+  color: var(--text);
+  flex: none;
+}
+.wordmark {
+  font-family: 'Cutive Mono', 'Courier New', monospace;
+  white-space: nowrap;
+}
+.wordmark-type {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  width: 10ch;
+}
+.wordmark-type.typing {
+  animation: sal-type 1.3s steps(10) 0.4s both;
+}
+.wordmark-cursor {
+  display: inline-block;
+  color: var(--primary);
+}
+.wordmark-cursor.blink {
+  animation: sal-blink 1.06s steps(1) infinite;
+}
+.wordmark-cursor.blink.after-type {
+  animation-delay: 1.9s;
+}
+@keyframes sal-type {
+  from { width: 0; }
+  to { width: 10ch; }
+}
+@keyframes sal-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wordmark-type.typing,
+  .wordmark-cursor.blink {
+    animation: none;
+  }
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.1rem;
+}
+.landing-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.landing-brand .wordmark {
+  font-size: clamp(2rem, 8vw, 3.2rem);
+  line-height: 1;
+}
+.landing-tagline {
+  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
