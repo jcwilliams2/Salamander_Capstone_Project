@@ -2,10 +2,10 @@ import { API } from './lib/api'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from './lib/supabaseClient'
 import { EXPLORE_LEVELS } from './lib/exploreLevels'
-import Signup from './components/Signup'
-import Login from './components/Login'
+import PublicApp from './components/PublicApp'
+import ReturnTo from './components/ReturnTo'
 import Onboarding from './components/Onboarding'
-import { Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, NavLink, Navigate, useLocation, Link } from 'react-router-dom'
 import WantToReadPage from './components/WantToReadPage'
 import CatalogPage from './components/CatalogPage'
 import BookCardGrid from './components/BookCardGrid'
@@ -19,13 +19,14 @@ import StudyEntry from './components/StudyEntry'
 import SurveyPage from './components/SurveyPage'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
+import LandingPage from './components/LandingPage'
 import { applyTheme, DEFAULT_THEME } from './theme/themes'
 
 const navStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal'})
 
 function App() {
   const [session, setSession] = useState(null)
-  const [showSignup, setShowSignup] = useState(true)
+  const [sessionChecked, setSessionChecked] = useState(false)
   const [studyMode, setStudyMode] = useState(() => new URLSearchParams(window.location.search).has('study'))
   const [onboardingComplete, setOnboardingComplete] = useState(false)
   const [onboardingChecked, setOnboardingChecked] = useState(false)
@@ -40,7 +41,10 @@ function App() {
   const armReady = !isAnonymous || armChecked
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setSessionChecked(true)
+    })
     
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session)
@@ -128,23 +132,16 @@ function App() {
       setRecommendations((prev) => prev.filter((b) => b.id !== book.id))
     }
   }
+  
+  if (!sessionChecked) {
+    return <p>Loading...</p>
+  }
 
   if (!session) {
     if (studyMode) {
       return <StudyEntry onStarted={() => {}} onLogin={() => setStudyMode(false)} />
     }
-    return (
-      <div>
-        {showSignup ? (
-          <Signup onSuccess={() => {}} switchToLogin={() => setShowSignup(false)} />
-        ) : (
-          <Login onSuccess={() => {}} switchToSignup={() => setShowSignup(true)} />
-        )}
-        <p style={{ textAlign: 'center' }}>
-          <button type="button" onClick={() => setStudyMode(true)}>Take part in the study</button>
-        </p>
-      </div>
-    )
+    return <PublicApp onStudy={() => setStudyMode(true)} />
   }
 
   if (!armReady) {
@@ -166,7 +163,7 @@ function App() {
   return (
       <div>
         <nav className="app-nav">
-          <strong>Salamander</strong>
+          <Link to="/welcome" style={{ textDecoration: 'none', color: 'inherit' }}><strong>Salamander</strong></Link>
           <NavLink to="/" end style={navStyle}>Recommendations</NavLink>
           <NavLink to="/catalog" style={navStyle}>Catalog</NavLink>
           {!isAnonymous && <NavLink to="/library" style={navStyle}>Library</NavLink>}
@@ -209,6 +206,7 @@ function App() {
               </div>
             }
           />
+          <Route path="/welcome" element={<LandingPage signedIn />} />
           <Route path="/catalog" element={<CatalogPage userId={session.user.id} showWhy={!isAnonymous} />} />
           <Route path="/want-to-read" element={<WantToReadPage userId={session.user.id} />} />
           {!isAnonymous && <Route path="/library" element={<LibraryPage userId={session.user.id} />} />}
@@ -217,6 +215,8 @@ function App() {
           {!isAnonymous && <Route path="/compare" element={<ComparePage />} />}
           <Route path="/history" element={<ReadingDashboard userId={session.user.id} showGoal={!isAnonymous} />} />
           <Route path="/survey" element={<SurveyPage userId={session.user.id} />} />
+          <Route path="/login" element={<ReturnTo />} />
+          <Route path="/signup" element={<ReturnTo />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

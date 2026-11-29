@@ -6,6 +6,7 @@ import WhyButton from './WhyButton'
 import ProgressControl from './ProgressControl'
 import ProgressBar from './ProgressBar'
 import PageCountFlag from './PageCountFlag'
+import SignedOutActions from './SignedOutActions'
 import { API } from '../lib/api'
 
 function Cover({ url, title }) {
@@ -95,9 +96,7 @@ function BookDetail({ book, userId, showWhy, canCompare, canFlag, back }) {
                             <StatusSelector userId={userId} bookId={book.id} status={status} onStatusChange={changeStatus} />
                         </div>
                     ) : (
-                        <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>
-                            Sign in to rate this book or add it to your library.
-                        </p>
+                        <SignedOutActions bookId={book.id} />
                     )}
 
                     {userId && status === 'reading' && (
@@ -188,7 +187,7 @@ function BookPage({ userId, showWhy, canCompare, canFlag }) {
 
     if (state === 'loading') return <p>Loading...</p>
     if (state === 'missing') {
-        return <div>{back}<p>We couldn't find that book. <Link to="/catalog">Browse the catalog</Link></p></div>
+        return <div>{back}<p>We couldn't find that book. <Link to={userId ? '/catalog' : '/'}>{userId ? 'Browse the catalog' : 'Back to the homepage'}</Link></p></div>
     }
     if (state === 'error') {
         return <div>{back}<p>Something went wrong loading this book. Please try again.</p></div>

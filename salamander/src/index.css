@@ -176,3 +176,136 @@ option:checked {
   background: var(--primary);
   color: var(--text-on-primary);
 }
+
+/* ---- Landing page ---- */
+.landing {
+  text-align: center;
+  padding-bottom: 24px;
+}
+.landing-hero {
+  max-width: 680px;
+  margin: 24px auto 40px;
+}
+.landing-hero h1 {
+  font-size: 44px;
+  letter-spacing: -1px;
+  margin: 0 0 16px;
+  @media (max-width: 1024px) {
+    font-size: 32px;
+  }
+}
+.landing-lead {
+  color: var(--text-muted);
+  font-size: 1.05em;
+  line-height: 150%;
+}
+.landing-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.landing-button {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+.landing-button:hover {
+  background: var(--primary-hover);
+}
+.landing-button-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+.landing-button-secondary:hover {
+  background: var(--surface-alt);
+}
+.landing section {
+  margin-bottom: 40px;
+}
+.landing h3 {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 24px 0 12px;
+}
+.landing-note {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+.landing-grid {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 16px;
+}
+.landing-card {
+  flex: 0 0 150px;
+  min-width: 0;
+}
+.landing-card a {
+  display: block;
+  color: var(--text);
+  text-decoration: none;
+}
+.landing-card a:hover .landing-title {
+  text-decoration: underline;
+}
+.landing-cover-wrap {
+  position: relative;
+}
+.landing-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+.landing-cover-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-sizing: border-box;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
+.landing-rank {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.landing-title {
+  margin-top: 8px;
+  font-size: 0.9em;
+  font-weight: 600;
+  line-height: 130%;
+}
+.landing-author {
+  color: var(--text-muted);
+  font-size: 0.8em;
+  margin-top: 2px;
+}
+.landing-attribution {
+  margin-top: 24px;
+  font-size: 0.8em;
+  color: var(--text-muted);
+}

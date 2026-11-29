@@ -101,6 +101,7 @@ export const THEMES = {
 }
 
 export const DEFAULT_THEME = 'light'
+export const LANDING_THEME = 'sandstone'
 export const THEME_NAMES = Object.keys(THEMES)
 
 const cssVarName = (token) => '--' + token.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())
