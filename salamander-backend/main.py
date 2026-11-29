@@ -26,6 +26,7 @@ from reading_goals import (validate_goal, validate_year, compute_pace, finished_
 from reading_dates import apply_date_edit
 from reading_progress import validate_progress, progress_after_status_change
 from library import sort_library
+from landing import landing_payload
 from monthly_summary import (summarize_month, finished_in_month, previous_month, month_counts,
                                 first_month, month_range, goal_progress, validate_month, validate_tz_offset)
 from book_detail import BOOK_COLUMNS, shape_book, tag_affinity, attach_reader_state
@@ -649,6 +650,14 @@ def reading_pace(user_id: str, today: str | None = None):
     return {"year": day.year, "goal": goal, "finished": finished,
             "pace": compute_pace(goal, finished, day),
             "time_to_finish": average_days_to_finish(finished_rows)}
+
+@app.get("/landing")
+def landing(today: str | None = None):
+    try:
+        day = date.fromisoformat(today) if today else date.today()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="today must look like 2026-11-23")
+    return landing_payload(day)
 
 STUDY_AUTO_EXPLORE = 0.35
 STUDY_PILOT = os.environ.get("STUDY_PILOT") == "1"
