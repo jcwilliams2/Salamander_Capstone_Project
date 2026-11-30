@@ -35,6 +35,7 @@ from compare import compare_books, book_vector
 from ingest import genre_support, embedding_model
 from book_flags import validate_flag, MAX_OPEN_FLAGS
 from themes import shared_themes, contrast_themes
+from auth_login import looks_like_email, find_email_for_username, password_login
 from supabase_client import supabase
 
 app = FastAPI()
@@ -86,6 +87,26 @@ def record_feedback(request: FeedbackRequest):
     }, on_conflict="user_id,book_id").execute()
     invalidate_user_centroids(request.user_id)
     return {"success": True}
+
+class LoginRequest(BaseModel):
+    identifier: str
+    password: str
+    captcha_token: str
+
+LOGIN_FAILURE_STATUS = {"invalid": 401, "captcha": 400, "unconfirmed": 403, "rate_limited": 429, "other": 502}
+
+@app.post("/auth/login")
+def login(request: LoginRequest):
+    identifier = request.identifier.strip()
+    email = identifier if looks_like_email(identifier) else find_email_for_username(supabase, identifier)
+    if email is None:
+        raise HTTPException(status_code=401, detail="invalid")
+
+    api_key = os.environ.get("SUPABASE_ANON_KEY") or os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+    ok, result = password_login(os.environ["SUPABASE_URL"], api_key, email, request.password, request.captcha_token)
+    if not ok:
+        raise HTTPException(status_code=LOGIN_FAILURE_STATUS.get(result, 502), detail=result)
+    return result
 
 class ReadingStatusRequest(BaseModel):
     user_id: str
