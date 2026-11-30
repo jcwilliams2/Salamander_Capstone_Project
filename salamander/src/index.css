@@ -466,3 +466,17 @@ option:checked {
   cursor: pointer;
   font: inherit;
 }
+
+/* ---- Study note at the bottom of public pages ---- */
+.public-footer {
+  flex: none;
+  margin: 48px auto 0;
+  padding: 24px 0 40px;
+  max-width: 480px;
+  border-top: 1px solid var(--border);
+}
+.public-footer p {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}

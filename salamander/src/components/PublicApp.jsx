@@ -32,9 +32,10 @@ function PublicApp({ onStudy }) {
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
 
-            <p style={{ textAlign: 'center', marginTop: '332px' }}>
+            <footer className="public-footer">
+                <p>Salamander is also part of a university research study. Taking part is voluntary.</p>
                 <button type="button" onClick={onStudy}>Take part in the study</button>
-            </p>
+            </footer>
         </div>
     )
 }
