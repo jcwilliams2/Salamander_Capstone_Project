@@ -21,6 +21,7 @@ import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
 import LandingPage from './components/LandingPage'
 import Brand from './components/Brand'
+import SavedTheme from './components/SavedTheme'
 import { applyTheme, DEFAULT_THEME } from './theme/themes'
 
 const navStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal'})
@@ -163,6 +164,7 @@ function App() {
 
   return (
       <div>
+        {!isAnonymous && <SavedTheme userId={session.user.id} />}
         <nav className="app-nav">
           <Brand to="/welcome" />
           <NavLink to="/" end style={navStyle}>Recommendations</NavLink>

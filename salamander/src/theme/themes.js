@@ -59,7 +59,7 @@ export const THEMES = {
         colors: {
             bg: '#fdf3e2', surface: '#f8e3c4', surfaceAlt: '#f0d3a6', inputBg: '#fffaf1',
             text: '#35404a', textMuted: '#55616c', textOnPrimary: '#ffffff', link: '#a8403f',
-            border: '#dcc08f', focusRing: '#cf6e6c', shadow: 'rgba(93, 105, 115, 0.2)',
+            border: '#dcc08f', focusRing: '#c4605e', shadow: 'rgba(93, 105, 115, 0.2)',
             primary: '#a8403f', primaryHover: '#8e3231',
             success: '#3f6b55', warning: '#8a5a10', danger: '#a8403f',
             statusWant: '#7a4f7a', statusReading: '#3f5f7a', statusFinished: '#3f6b55', statusDnf: '#a8403f',
