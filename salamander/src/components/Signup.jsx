@@ -110,7 +110,7 @@ function Signup ({ onSuccess, switchToLogin }) {
                     value={password}
                     onChange={setPassword}
                     error={fieldErrors.password}
-                    hint={`At least ${PASSWORD_MIN} characters.`}
+                    hint={`At least ${PASSWORD_MIN} characters, with a lowercase letter, an uppercase letter, a number, and a symbol.`}
                     autoComplete="new-password"
                 />
                 <div className="auth-captcha">

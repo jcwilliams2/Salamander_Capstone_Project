@@ -23,6 +23,7 @@ import LandingPage from './components/LandingPage'
 import Brand from './components/Brand'
 import SavedTheme from './components/SavedTheme'
 import { applyTheme, DEFAULT_THEME } from './theme/themes'
+import { displayName } from './lib/authValidation'
 
 const navStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal'})
 
@@ -173,7 +174,9 @@ function App() {
           <NavLink to="/want-to-read" style={navStyle}>Want to Read</NavLink>
           <NavLink to="/history" style={navStyle}>Reading History</NavLink>
           {isAnonymous && <NavLink to="/survey" style={navStyle}>Finish & take survey</NavLink>}
-          <span className="nav-email" title={session.user.email}>{session.user.email}</span>
+          {displayName(session.user) && (
+            <span className="nav-email" title={session.user.email}>{displayName(session.user)}</span>
+          )}
           {!isAnonymous && (
             <NavLink to="/settings" style={navStyle} aria-label="Settings" title="Settings">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -213,7 +216,7 @@ function App() {
           <Route path="/catalog" element={<CatalogPage userId={session.user.id} showWhy={!isAnonymous} />} />
           <Route path="/want-to-read" element={<WantToReadPage userId={session.user.id} />} />
           {!isAnonymous && <Route path="/library" element={<LibraryPage userId={session.user.id} />} />}
-          {!isAnonymous && <Route path="/settings" element={<SettingsPage userId={session.user.id} />} />}
+          {!isAnonymous && <Route path="/settings" element={<SettingsPage userId={session.user.id} user={session.user} />} />}
           <Route path="/book/:id" element={<BookPage userId={session.user.id} showWhy={!isAnonymous} canCompare={!isAnonymous} canFlag={!isAnonymous} />} />
           {!isAnonymous && <Route path="/compare" element={<ComparePage />} />}
           <Route path="/history" element={<ReadingDashboard userId={session.user.id} showGoal={!isAnonymous} />} />

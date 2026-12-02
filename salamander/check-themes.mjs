@@ -21,7 +21,7 @@ const PAIRS = [
   ['statusFinished', 'surface', 4.5], ['statusDnf', 'surface', 4.5],
   ['focusRing', 'bg', 3], ['primary', 'bg', 3], ['textMuted', 'inputBg', 4.5],
   ['danger', 'surface', 4.5], ['danger', 'inputBg', 4.5], ['primary', 'surface', 3],
-  ['focusRing', 'surface', 3], ['focusRing', 'inputBg', 3],
+  ['focusRing', 'surface', 3], ['focusRing', 'inputBg', 3], ['success', 'surface', 4.5],
 ]
 
 const names = Object.keys(THEMES)
