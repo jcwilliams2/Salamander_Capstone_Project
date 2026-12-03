@@ -5,7 +5,7 @@ import { EXPLORE_LEVELS } from './lib/exploreLevels'
 import PublicApp from './components/PublicApp'
 import ReturnTo from './components/ReturnTo'
 import Onboarding from './components/Onboarding'
-import { Routes, Route, NavLink, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, NavLink, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import WantToReadPage from './components/WantToReadPage'
 import CatalogPage from './components/CatalogPage'
 import BookCardGrid from './components/BookCardGrid'
@@ -19,17 +19,19 @@ import StudyEntry from './components/StudyEntry'
 import SurveyPage from './components/SurveyPage'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
+import ResetPassword from './components/ResetPassword'
 import LandingPage from './components/LandingPage'
 import Brand from './components/Brand'
 import SavedTheme from './components/SavedTheme'
 import { applyTheme, DEFAULT_THEME } from './theme/themes'
-import { displayName } from './lib/authValidation'
+import { displayName, isRecoveryPath } from './lib/authValidation'
 
 const navStyle = ({ isActive }) => ({ fontWeight: isActive ? 'bold' : 'normal'})
 
 function App() {
   const [session, setSession] = useState(null)
   const [sessionChecked, setSessionChecked] = useState(false)
+  const [recovering, setRecovering] = useState(() => isRecoveryPath(window.location.pathname))
   const [studyMode, setStudyMode] = useState(() => new URLSearchParams(window.location.search).has('study'))
   const [onboardingComplete, setOnboardingComplete] = useState(false)
   const [onboardingChecked, setOnboardingChecked] = useState(false)
@@ -38,6 +40,7 @@ function App() {
   const [arm, setArm] = useState(null)
   const [armChecked, setArmChecked] = useState(false)
   const requestId = useRef(0)
+  const navigate = useNavigate()
   const onHome = useLocation().pathname === '/'
   const userId = session?.user.id
   const isAnonymous = Boolean(session?.user.is_anonymous)
@@ -49,7 +52,8 @@ function App() {
       setSessionChecked(true)
     })
     
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
       setSession(session)
       if (!session) {
         setOnboardingComplete(false)
@@ -138,6 +142,16 @@ function App() {
   
   if (!sessionChecked) {
     return <p>Loading...</p>
+  }
+
+  if (recovering) {
+    return (
+      <ResetPassword
+        session={session}
+        onCancel={() => { setRecovering(false); supabase.auth.signOut() }}
+        onDone={() => { setRecovering(false); navigate('/welcome', { replace: true }) }}
+      />
+    )
   }
 
   if (!session) {

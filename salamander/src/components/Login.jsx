@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { supabase } from '../lib/supabaseClient'
 import { API } from '../lib/api'
@@ -108,6 +109,9 @@ function Login({ onSuccess, switchToSignup }) {
                 <button type="submit" className="auth-submit" disabled={submitting}>
                     {submitting ? 'Logging in...' : 'Log in'}
                 </button>
+                <p className="auth-switch">
+                    <Link to="/forgot-password">Forgot your password?</Link>
+                </p>
                 <p className="auth-switch">
                     Don't have an account?{' '}
                     <button type="button" className="link-button" onClick={switchToSignup}>Sign up</button>

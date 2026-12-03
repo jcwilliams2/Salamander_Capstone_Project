@@ -3,6 +3,7 @@ import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-r
 import LandingPage from './LandingPage'
 import Brand from './Brand'
 import Login from './Login'
+import ForgotPassword from './ForgotPassword'
 import Signup from './Signup'
 import BookPage from './BookPage'
 import { applyTheme, getCachedTheme, LANDING_THEME } from '../theme/themes'
@@ -28,6 +29,7 @@ function PublicApp({ onStudy }) {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<Login onSuccess={() => {}} switchToSignup={() => navigate({ pathname: '/signup', search })} />} />
                 <Route path="/signup" element={<Signup onSuccess={() => {}} switchToLogin={() => navigate({ pathname: '/login', search })} />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
                 <Route path="/book/:id" element={<BookPage userId={null} showWhy={false} canCompare={false} canFlag={false} />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
