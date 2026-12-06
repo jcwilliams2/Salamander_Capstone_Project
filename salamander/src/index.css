@@ -501,3 +501,12 @@ option:checked {
   border-radius: 8px;
   color: var(--success);
 }
+
+.staging-banner {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 0.9rem;
+  background: var(--surface-alt);
+  color: var(--text);
+  border-bottom: 2px solid var(--danger);
+}

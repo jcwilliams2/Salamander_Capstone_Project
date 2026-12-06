@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.jsx'
+import StagingBanner from './components/StagingBanner.jsx'
 import { applyTheme, getCachedTheme } from './theme/themes.js'
 
 applyTheme(getCachedTheme())
@@ -10,6 +11,7 @@ applyTheme(getCachedTheme())
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
+      <StagingBanner />
       <App />
     </BrowserRouter>
   </StrictMode>,
