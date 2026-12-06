@@ -50,6 +50,10 @@ app.add_middleware(
 # precompute centroids once at startup
 genre_centroids = build_genre_centroids()
 
+@app.get("/health")
+def health():
+    return {"status": "ok", "environment": os.environ.get("APP_ENV", "production")}
+
 class OnboardingRequest(BaseModel):
     selected_genres: list[str] | None = None
     seed_book_ids: list[str] | None = None
