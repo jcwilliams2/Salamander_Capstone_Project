@@ -5,3 +5,4 @@ __pycache__/
 tests/
 evaluation_runs/
 genre_tags_backup_*.json
+make_reset_link.py
