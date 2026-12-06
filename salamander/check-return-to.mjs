@@ -8,7 +8,7 @@ check('a path with a query is allowed', safeNext('/catalog?q=dune') === '/catalo
 check('a full URL is rejected', safeNext('https://evil.example/x') === null)
 check('a protocol-relative URL is rejected', safeNext('//evil.example') === null)
 check('a backslash trick is rejected', safeNext('/\\evil.example') === null)
-check('a path without a leading slash is rejected', safeNext('book/1') === 1)
+check('a path without a leading slash is rejected', safeNext('book/1') === null)
 check('control characters are rejected', safeNext('/book/1\n/x') === null)
 check('the login page is rejected (no redirect loop)', safeNext('/login') === null && safeNext('/login?next=/book/1') === null)
 check('the signup page is rejected (no redirect loop)', safeNext('/signup') === null)
