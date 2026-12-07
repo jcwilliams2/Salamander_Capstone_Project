@@ -1,7 +1,8 @@
 import os
 import secrets
 import re
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Header, Depends
+from admin_access import authorize, permissions_for
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import date, datetime, timezone
@@ -50,9 +51,26 @@ app.add_middleware(
 # precompute centroids once at startup
 genre_centroids = build_genre_centroids()
 
+def require(permission: str):
+    def dependency(authorization: str | None = Header(default=None)):
+        status, result = authorize(supabase, authorization, permission)
+        if status is not None:
+            raise HTTPException(status_code=status, detail=result)
+        return result
+    return dependency
+
 @app.get("/health")
 def health():
     return {"status": "ok", "environment": os.environ.get("APP_ENV", "production")}
+
+@app.get("/admin/me")
+def admin_me(admin: dict = Depends(require("overview.read"))):
+    return {
+        "user_id": admin["user_id"],
+        "email": admin["email"],
+        "role": admin["role"],
+        "permissions": permissions_for(admin["role"]),
+    }
 
 class OnboardingRequest(BaseModel):
     selected_genres: list[str] | None = None
