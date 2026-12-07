@@ -567,6 +567,9 @@ option:checked {
   flex-direction: column; 
   gap: 10px; 
 }
+.admin-panel h1 { 
+  font-size: 1.6rem; 
+}
 .admin-card h3 { 
   margin: 0; 
   font-size: 1.1rem; 

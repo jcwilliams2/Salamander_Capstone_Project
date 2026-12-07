@@ -2,10 +2,11 @@ import os
 import secrets
 import re
 from fastapi import FastAPI, HTTPException, Header, Depends
-from admin_access import authorize, permissions_for
+from admin_access import authorize, permissions_for, bearer_token
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import date, datetime, timezone
+import help_service
 from collections import Counter
 from collaborative import recommend_with_strategy
 from recommend import (zero_history_recommend, build_genre_centroids, 
@@ -59,6 +60,25 @@ def require(permission: str):
         return result
     return dependency
 
+def current_reader(authorization: str | None = Header(default=None)):
+    token = bearer_token(authorization)
+    if not token:
+        raise HTTPException(status_code=401, detail="Please log in again.")
+    try:
+        user = supabase.auth.get_user(token).user
+    except Exception:
+        user = None
+    if not user:
+        raise HTTPException(status_code=401, detail="Please log in again.")
+    meta = getattr(user, "user_metadata", None) or {}
+    return {"user_id": user.id, "email": user.email or "", "username": meta.get("username", "")}
+
+def _result(outcome):
+    code, payload = outcome
+    if code is not None:
+        raise HTTPException(status_code=code, detail=payload)
+    return payload
+
 @app.get("/health")
 def health():
     return {"status": "ok", "environment": os.environ.get("APP_ENV", "production")}
@@ -71,6 +91,48 @@ def admin_me(admin: dict = Depends(require("overview.read"))):
         "role": admin["role"],
         "permissions": permissions_for(admin["role"]),
     }
+
+class HelpMessageIn(BaseModel):
+    subject: str = ""
+    body: str = ""
+
+class HelpReplyIn(BaseModel):
+    reply: str = ""
+
+class HelpStatusIn(BaseModel):
+    status: str = ""
+
+class HelpNoteIn(BaseModel):
+    note: str = ""
+
+@app.post("/help-messages")
+def send_help_message(data: HelpMessageIn, who: dict = Depends(current_reader)):
+    return _result(help_service.create_message(
+        supabase, who["user_id"], who["username"], who["email"], data.subject, data.body))
+
+@app.get("/help-messages/mine")
+def my_help_messages(who: dict = Depends(current_reader)):
+    return _result(help_service.list_mine(supabase, who["user_id"]))
+
+@app.get("/admin/help")
+def admin_help_list(status: str | None = None, admin: dict = Depends(require("help.read"))):
+    return _result(help_service.admin_list(supabase, status))
+
+@app.get("/admin/help/{message_id}")
+def admin_help_get(message_id: str, admin: dict = Depends(require("help.read"))):
+    return _result(help_service.admin_get(supabase, message_id))
+
+@app.post("/admin/help/{message_id}/reply")
+def admin_help_reply(message_id: str, data: HelpReplyIn, admin: dict = Depends(require("help.reply"))):
+    return _result(help_service.reply(supabase, admin, message_id, data.reply))
+
+@app.post("/admin/help/{message_id}/status")
+def admin_help_status(message_id: str, data: HelpStatusIn, admin: dict = Depends(require("help.reply"))):
+    return _result(help_service.set_status(supabase, admin, message_id, data.status))
+
+@app.post("/admin/help/{message_id}/notes")
+def admin_help_note(message_id: str, data: HelpNoteIn, admin: dict = Depends(require("help.notes"))):
+    return _result(help_service.add_note(supabase, admin, message_id, data.note))
 
 class OnboardingRequest(BaseModel):
     selected_genres: list[str] | None = None
