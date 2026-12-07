@@ -19,6 +19,9 @@ import StudyEntry from './components/StudyEntry'
 import SurveyPage from './components/SurveyPage'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
+import AdminPage from './components/AdminPage'
+import { useAdminMe } from './lib/useAdminMe'
+import { showAdminLink } from './lib/adminAccess'
 import ResetPassword from './components/ResetPassword'
 import LandingPage from './components/LandingPage'
 import Brand from './components/Brand'
@@ -45,6 +48,7 @@ function App() {
   const userId = session?.user.id
   const isAnonymous = Boolean(session?.user.is_anonymous)
   const armReady = !isAnonymous || armChecked
+  const admin = useAdminMe(isAnonymous ? null : session)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -187,6 +191,7 @@ function App() {
           {!isAnonymous && <NavLink to="/library" style={navStyle}>Library</NavLink>}
           <NavLink to="/want-to-read" style={navStyle}>Want to Read</NavLink>
           <NavLink to="/history" style={navStyle}>Reading History</NavLink>
+          {showAdminLink(admin.state, admin.me) && <NavLink to="/admin" style={navStyle}>Admin</NavLink>}
           {isAnonymous && <NavLink to="/survey" style={navStyle}>Finish & take survey</NavLink>}
           {displayName(session.user) && (
             <span className="nav-email" title={session.user.email}>{displayName(session.user)}</span>
@@ -237,6 +242,7 @@ function App() {
           <Route path="/survey" element={<SurveyPage userId={session.user.id} />} />
           <Route path="/login" element={<ReturnTo />} />
           <Route path="/signup" element={<ReturnTo />} />
+          <Route path="/admin" element={<AdminPage admin={admin} user={session.user} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
