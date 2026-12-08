@@ -1,12 +1,13 @@
 import os
 import secrets
 import re
-from fastapi import FastAPI, HTTPException, Header, Depends
+from fastapi import FastAPI, HTTPException, Header, Depends, Body
 from admin_access import authorize, permissions_for, bearer_token
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from datetime import date, datetime, timezone
 import help_service
+import catalog_service
 from collections import Counter
 from collaborative import recommend_with_strategy
 from recommend import (zero_history_recommend, build_genre_centroids, 
@@ -34,7 +35,7 @@ from monthly_summary import (summarize_month, finished_in_month, previous_month,
 from book_detail import BOOK_COLUMNS, shape_book, tag_affinity, attach_reader_state
 from explain import explain_book, catalog_similarities
 from compare import compare_books, book_vector
-from ingest import genre_support, embedding_model
+from ingest import genre_support, embedding_model, generate_embedding, build_embedding_text
 from book_flags import validate_flag, MAX_OPEN_FLAGS
 from themes import shared_themes, contrast_themes
 from auth_login import looks_like_email, find_email_for_username, password_login
@@ -133,6 +134,18 @@ def admin_help_status(message_id: str, data: HelpStatusIn, admin: dict = Depends
 @app.post("/admin/help/{message_id}/notes")
 def admin_help_note(message_id: str, data: HelpNoteIn, admin: dict = Depends(require("help.notes"))):
     return _result(help_service.add_note(supabase, admin, message_id, data.note))
+
+@app.get("/admin/catalog")
+def admin_catalog_list(q: str = "", page: int = 1, page_size: int = 25, admin: dict = Depends(require("catalog.edit"))):
+    return _result(catalog_service.search(supabase, q, page, page_size))
+
+@app.get("/admin/catalog/{book_id}")
+def admin_catalog_get(book_id: str, admin: dict = Depends(require("catalog.edit"))):
+    return _result(catalog_service.get_book(supabase, book_id))
+
+@app.patch("/admin/catalog/{book_id}")
+def admin_catalog_edit(book_id: str, changes: dict = Body(...), admin: dict = Depends(require("catalog.edit"))):
+    return _result(catalog_service.update_book(supabase, admin, book_id, changes, build_embedding_text, generate_embedding))
 
 class OnboardingRequest(BaseModel):
     selected_genres: list[str] | None = None

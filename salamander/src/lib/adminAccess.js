@@ -63,11 +63,11 @@ export const ADMIN_AREAS = [
     {
         key: 'catalog',
         title: 'Manage catalog',
-        text: 'View, edit, or remove books. An edited book is re-embedded so search and similar-book results stay correct.',
+        text: 'Search the catalog and edit a book\'s title, author, description, tags, cover, or page count. A new title or description rebuilds its search data.',
         permission: 'catalog.edit',
         to: '/admin/catalog',
         cta: 'Open catalog tools',
-        ready: false,
+        ready: true,
     },
     {
         key: 'overview',

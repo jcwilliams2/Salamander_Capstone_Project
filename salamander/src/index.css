@@ -705,6 +705,21 @@ option:checked {
   font: inherit; 
   padding: 8px 10px; 
 }
+.admin-help-inbox label { 
+  display: block; 
+  text-align: left; 
+}
+.admin-help-inbox input[type="search"] { 
+  display: block; 
+  width: 100%; 
+  box-sizing: border-box; 
+  margin: 4px 0 8px; 
+  font: inherit; 
+  padding: 8px 10px; 
+}
+.admin-help-inbox form { 
+  text-align: left; 
+}
 .help-row { 
   width: 100%;
   text-align: left;
@@ -745,7 +760,35 @@ option:checked {
   margin: 24px 0 8px; 
   font-size: 1rem; 
 }
-.admin-help-inbox label { 
+
+.catalog-heading-row { 
+  display: flex; 
+  flex-wrap: wrap; 
+  justify-content: space-between; 
+  align-items: center; 
+  gap: 8px 12px; 
+  margin-bottom: 8px; 
+}
+.catalog-heading-row h2 { 
+  margin: 0; 
+}
+.catalog-cover { 
   display: block; 
-  text-align: left; 
+  width: 72px; 
+  height: auto; 
+  margin: 8px 0 12px; 
+  border-radius: 6px; 
+}
+.catalog-actions { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 10px; 
+  margin: 12px 0; 
+}
+.catalog-pager { 
+  display: flex; 
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 8px; 
+  margin-top: 12px; 
 }
