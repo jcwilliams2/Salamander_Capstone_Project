@@ -1,5 +1,7 @@
 import sys
 import time
+from datetime import datetime, timezone
+from usage import record_run
 from bestsellers import NYT_LISTS, NYT_PAUSE_SECONDS, fetch_list, ingest_bestsellers
 from bestseller_cache import write_rankings
 
@@ -39,8 +41,15 @@ def refresh(lists=NYT_LISTS, fetch=fetch_list, ingest=ingest_bestsellers, write=
 
 
 def main():
-    report = refresh()
+    started = datetime.now(timezone.utc)
+    try:
+        report = refresh()
+    except Exception as e:
+        record_run("nyt_refresh", started, datetime.now(timezone.utc), False, {}, type(e).__name__)
+        raise
     print(report)
+    record_run("nyt_refresh", started, datetime.now(timezone.utc), report["ok"],
+               {"fetched": report["fetched"], "failed": report["failed"], "ingest": report["ingest"]})
     return 0 if report["ok"] else 1
 
 if __name__ == "__main__":

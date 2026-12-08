@@ -8,6 +8,7 @@ import math
 import unicodedata
 from collections import Counter
 from names import flip_name
+from usage import tracked_get
 from page_counts import clean_page_count, open_library_pages
 from langdetect import detect, LangDetectException
 from sentence_transformers import SentenceTransformer
@@ -189,7 +190,8 @@ def normalize_genre_tags(raw_tags):
     return sorted(kept)
 
 def fetch_isbndb_metadata(isbn):
-    resp = requests.get(
+    resp = tracked_get( 
+        "isbndb",
         f"https://api2.isbndb.com/book/{isbn}",
         headers=ISBNDB_HEADERS,
         timeout=10
@@ -227,7 +229,8 @@ def fetch_google_books_metadata(isbn):
     key = os.environ.get("GOOGLE_BOOKS_API_KEY")
     if key:
         params["key"] = key
-    resp = requests.get(
+    resp = tracked_get(
+        "google_books",
         f"https://www.googleapis.com/books/v1/volumes", 
         params=params,
         timeout=10
@@ -264,7 +267,7 @@ def fetch_google_books_metadata(isbn):
 def safe_get_json(url, retries=3):
     for attempt in range(retries):
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=10)
+            resp = tracked_get("open_library", url, headers=HEADERS, timeout=10)
         except requests.exceptions.RequestException:
             print(f" Connection error on attempt {attempt + 1}/{retries} for {url}")
             time.sleep(2 * (attempt + 1))

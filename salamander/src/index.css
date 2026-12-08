@@ -792,3 +792,61 @@ option:checked {
   gap: 8px; 
   margin-top: 12px; 
 }
+
+.overview-section { 
+  margin: 24px 0; 
+  text-align: left; 
+}
+.overview-section h2 { 
+  margin: 0 0 8px; 
+}
+.overview-cards { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 14px; 
+}
+.overview-card { 
+  flex: 1 1 180px; 
+  min-width: 0; 
+  box-sizing: border-box;
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px;
+  padding: 16px; 
+  background: var(--surface-alt); 
+  border: 1px solid var(--border, currentColor); 
+  border-radius: 12px; 
+  color: var(--text); 
+  text-decoration: none;
+}
+.overview-card.needs-attention { 
+  border-width: 2px; 
+}
+.overview-label { 
+  font-size: .9rem; 
+  color: var(--text-muted);
+}
+.overview-value { 
+  font-size: 1.8rem; 
+  line-height: 1.1; 
+}
+.overview-line { 
+  margin: 6px 0; 
+}
+.overview-bar { 
+  height: 10px; 
+  border: 1px solid var(--border, currentColor); 
+  border-radius: 999px; 
+  overflow: hidden; 
+  margin: 6px 0; 
+}
+.overview-bar-fill { 
+  height: 100%;
+  background: var(--accent, #7a5a3c);
+}
+.overview-bar-fill.overview-level-warn { 
+  background: var(--accent, #7a5a3c);
+  opacity: .75; }
+.overview-bar-fill.overview-level-over { 
+  background: var(--danger);
+}

@@ -5,6 +5,7 @@ import threading
 import requests
 import unicodedata
 
+from usage import tracked_get
 from ingest import HEADERS, ISBNDB_HEADERS, get_book_metadata, insert_book, is_duplicate_work, authors_overlap
 from names import flip_name
 from search import _search_tokens
@@ -48,7 +49,8 @@ def _isbn_in_catalog(isbn):
 
 def _search_open_library(q):
     try:
-        resp = requests.get(
+        resp = tracked_get(
+            "open_library",
             "https://openlibrary.org/search.json",
             params={"q": q, "limit": CANDIDATES_PER_SOURCE, "fields": "title,author_name,isbn,cover_i"},
             headers=HEADERS,
@@ -78,7 +80,8 @@ def _search_open_library(q):
 
 def _search_isbndb(q):
     try:
-        resp = requests.get(
+        resp = tracked_get(
+            "isbndb",
             f"https://api2.isbndb.com/books/{requests.utils.quote(q)}",
             params={"page": 1, "pageSize": CANDIDATES_PER_SOURCE},
             headers=ISBNDB_HEADERS,
@@ -112,7 +115,7 @@ def _search_google_books(q):
     if key:
         params["key"] = key
     try:
-        resp = requests.get("https://www.googleapis.com/books/v1/volumes", params=params, timeout=10)
+        resp = tracked_get("google_books", "https://www.googleapis.com/books/v1/volumes", params=params, timeout=10)
         if resp.status_code != 200:
             return []
         items = resp.json().get("items", [])

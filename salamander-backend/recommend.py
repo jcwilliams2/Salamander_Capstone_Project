@@ -5,6 +5,7 @@ import requests
 from collections import Counter
 from datetime import date, datetime, timezone
 from bestseller_cache import cached_bestsellers
+from usage import tracked_get
 from supabase_client import supabase
 
 _nyt_cache = {"data": None, "next_publish_date": None}
@@ -63,7 +64,8 @@ def get_current_bestsellers_with_covers(list_name="combined-print-and-e-book-fic
     if _nyt_cache["data"] and _nyt_cache["next_publish_date"] and today < _nyt_cache["next_publish_date"]:
         return _nyt_cache["data"]
 
-    resp = requests.get(
+    resp = tracked_get(
+        "nyt",
         f"https://api.nytimes.com/svc/books/v3/lists/current/{list_name}.json",
         params={"api-key": os.environ["NYT_API_KEY"]},
     )

@@ -72,11 +72,11 @@ export const ADMIN_AREAS = [
     {
         key: 'overview',
         title: 'System overview',
-        text: 'Ingestion runs and third-party API usage against each daily limit.',
+        text: 'Catalog and inbox counts, API usage against each daily limit, bestseller freshness, and recent ingestion runs.',
         permission: 'overview.read',
         to: '/admin/overview',
         cta: 'Open overview',
-        ready: false,
+        ready: true,
     },
     {
         key: 'reports',

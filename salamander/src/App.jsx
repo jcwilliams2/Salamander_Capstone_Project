@@ -22,6 +22,7 @@ import SettingsPage from './components/SettingsPage'
 import AdminPage from './components/AdminPage'
 import AdminHelp from './components/AdminHelp'
 import AdminCatalog from './components/AdminCatalog'
+import AdminOverview from './components/AdminOverview'
 import { useAdminMe } from './lib/useAdminMe'
 import { showAdminLink } from './lib/adminAccess'
 import ResetPassword from './components/ResetPassword'
@@ -247,6 +248,7 @@ function App() {
           <Route path="/admin" element={<AdminPage admin={admin} user={session.user} />} />
           <Route path="/admin/help" element={<AdminHelp admin={admin} session={session} />} />
           <Route path="/admin/catalog" element={<AdminCatalog admin={admin} session={session} />} />
+          <Route path="/admin/overview" element={<AdminOverview admin={admin} session={session} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

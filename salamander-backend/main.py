@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from datetime import date, datetime, timezone
 import help_service
 import catalog_service
+import overview_service
 from collections import Counter
 from collaborative import recommend_with_strategy
 from recommend import (zero_history_recommend, build_genre_centroids, 
@@ -146,6 +147,10 @@ def admin_catalog_get(book_id: str, admin: dict = Depends(require("catalog.edit"
 @app.patch("/admin/catalog/{book_id}")
 def admin_catalog_edit(book_id: str, changes: dict = Body(...), admin: dict = Depends(require("catalog.edit"))):
     return _result(catalog_service.update_book(supabase, admin, book_id, changes, build_embedding_text, generate_embedding))
+
+@app.get("/admin/overview")
+def admin_overview(admin: dict = Depends(require("overview.read"))):
+    return _result(overview_service.get_overview(supabase, environ=os.environ))
 
 class OnboardingRequest(BaseModel):
     selected_genres: list[str] | None = None

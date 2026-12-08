@@ -1,6 +1,7 @@
 import os
 import time
 import requests
+from usage import tracked_get
 from nyt_parse import parse_list_response, split_authors
 from supabase_client import supabase
 
@@ -8,7 +9,10 @@ NYT_LISTS = ["combined-print-and-e-book-fiction", "combined-print-and-e-book-non
                 "young-adult-hardcover", "graphic-books-and-manga"]
 NYT_PAUSE_SECONDS = 12
 
-def fetch_list(list_name, get=requests.get):
+def _nyt_get(url, **kwargs):
+    return tracked_get("nyt", url, **kwargs)
+
+def fetch_list(list_name, get=_nyt_get):
     resp = get(
         f"https://api.nytimes.com/svc/books/v3/lists/current/{list_name}.json",
         params={"api-key": os.environ["NYT_API_KEY"]},
