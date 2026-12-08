@@ -67,10 +67,13 @@ check('link hidden while loading', !showAdminLink('loading', null))
 check('link hidden without overview.read', !showAdminLink('admin', { role: 'admin', permissions: [] }))
 
 // Landing page areas
-const fullMe = { role: 'admin', permissions: ['overview.read', 'catalog.edit', 'reports.review'] }
-check('admin sees all three areas', adminAreasFor(fullMe).length === 3)
+const fullMe = { role: 'admin', permissions: ['overview.read', 'catalog.edit', 'reports.review', 'help.read'] }
+check('admin sees all four areas', adminAreasFor(fullMe).length === 4)
 check('viewer sees only the overview', adminAreasFor(interpretAdminResponse(200, viewerBody).me).map((a) => a.key).join() === 'overview')
-check('editor sees catalog, overview, reports', adminAreasFor({ role: 'editor', permissions: ['overview.read', 'catalog.edit', 'reports.review'] }).length === 3)
+check('editor sees all four areas', adminAreasFor({ role: 'editor', permissions: ['overview.read', 'catalog.edit', 'reports.review', 'help.read'] }).length === 4)
+check('a viewer with help.read sees overview and help', adminAreasFor({ role: 'viewer', permissions: ['overview.read', 'help.read'] }).map((a) => a.key).sort().join() === 'help,overview')
+check('help area is ready and links to /admin/help', ADMIN_AREAS.some((a) => a.key === 'help' && a.ready === true && a.to === '/admin/help'))
+check('areas not built yet are not ready', ADMIN_AREAS.filter((a) => a.key !== 'help').every((a) => a.ready === false))
 check('null me sees no areas', adminAreasFor(null).length === 0)
 check('me without permissions sees no areas', adminAreasFor({ role: 'admin', permissions: [] }).length === 0)
 check('every area has a link under /admin', ADMIN_AREAS.every((a) => isAdminPath(a.to)))

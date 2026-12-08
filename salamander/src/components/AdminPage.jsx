@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { displayName } from '../lib/authValidation'
 import { adminAreasFor } from '../lib/adminAccess'
 
-function NoAccess({ message }) {
+export function NoAccess({ message }) {
     return (
         <main className="admin-page admin-narrow">
             <div className="admin-panel">

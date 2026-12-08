@@ -20,6 +20,7 @@ import SurveyPage from './components/SurveyPage'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
 import AdminPage from './components/AdminPage'
+import AdminHelp from './components/AdminHelp'
 import { useAdminMe } from './lib/useAdminMe'
 import { showAdminLink } from './lib/adminAccess'
 import ResetPassword from './components/ResetPassword'
@@ -235,7 +236,7 @@ function App() {
           <Route path="/catalog" element={<CatalogPage userId={session.user.id} showWhy={!isAnonymous} />} />
           <Route path="/want-to-read" element={<WantToReadPage userId={session.user.id} />} />
           {!isAnonymous && <Route path="/library" element={<LibraryPage userId={session.user.id} />} />}
-          {!isAnonymous && <Route path="/settings" element={<SettingsPage userId={session.user.id} user={session.user} />} />}
+          {!isAnonymous && <Route path="/settings" element={<SettingsPage userId={session.user.id} user={session.user} token={session.access_token} />} />}
           <Route path="/book/:id" element={<BookPage userId={session.user.id} showWhy={!isAnonymous} canCompare={!isAnonymous} canFlag={!isAnonymous} />} />
           {!isAnonymous && <Route path="/compare" element={<ComparePage />} />}
           <Route path="/history" element={<ReadingDashboard userId={session.user.id} showGoal={!isAnonymous} />} />
@@ -243,6 +244,7 @@ function App() {
           <Route path="/login" element={<ReturnTo />} />
           <Route path="/signup" element={<ReturnTo />} />
           <Route path="/admin" element={<AdminPage admin={admin} user={session.user} />} />
+          <Route path="/admin/help" element={<AdminHelp admin={admin} session={session} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

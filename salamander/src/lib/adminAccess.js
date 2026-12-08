@@ -52,6 +52,15 @@ export function showAdminLink(state, me) {
 
 export const ADMIN_AREAS = [
     {
+        key: 'help',
+        title: 'Help messages',
+        text: 'Questions readers have sent. Reply, add internal notes, and change a message\'s status.',
+        permission: 'help.read',
+        to: '/admin/help',
+        cta: 'Open inbox',
+        ready: true,
+    },
+    {
         key: 'catalog',
         title: 'Manage catalog',
         text: 'View, edit, or remove books. An edited book is re-embedded so search and similar-book results stay correct.',
