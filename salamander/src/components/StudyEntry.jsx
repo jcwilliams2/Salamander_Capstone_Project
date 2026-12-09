@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { supabase } from '../lib/supabaseClient'
 
-const CONSENT_VERSION = '2026-11-v2'
+const CONSENT_VERSION = '2026-12-v3'
 
 function StudyEntry({ onStarted, onLogin }) {
     const [step, setStep] = useState('consent')
