@@ -850,3 +850,225 @@ option:checked {
 .overview-bar-fill.overview-level-over { 
   background: var(--danger);
 }
+
+@media (max-width: 600px) {
+  #root > * {
+    min-width: 0;
+  }
+  #root {
+    padding-inline: 12px;
+    border-inline: none;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .app-nav {
+    gap: 2px 16px;
+    font-size: 0.9rem;
+  }
+  .app-nav a {
+    padding: 8px 2px;
+  }
+}
+@media (pointer: coarse) {
+  button:not(.link-button) {
+    min-height: 44px;
+  }
+  button.genre-chip {
+    min-height: 36px;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 22px;
+    height: 22px;
+  }
+  .vote-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  select {
+    min-height: 44px;
+  }
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 40px 16px;
+}
+.book-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 48px 24px;
+  max-width: 1240px;
+  margin: 0 auto;
+  text-align: center;
+}
+.catalog-search {
+  width: 60%;
+}
+.genre-filter summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+  text-align: center;
+}
+@media (min-width: 601px) {
+  .genre-filter summary {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .book-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+  .book-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+  }
+  .catalog-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .genre-chips {
+    margin-top: 10px;
+  }
+}
+
+.consent-check {
+  display: block;
+  margin: 12px 0;
+}
+.survey-form {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: left;
+}
+.survey-item {
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.likert {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.survey-recs {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.survey-recs summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+.survey-recs-strip {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0 0 8px;
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+}
+.survey-recs-strip li {
+  flex: 0 0 96px;
+  text-align: center;
+}
+.survey-recs-strip img,
+.survey-recs-nocover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 144px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.survey-recs-strip .t {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.survey-recs-strip .a {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.study-progress {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 24px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+@media (max-width: 600px) {
+  .consent-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 44px;
+  }
+  .consent-check input {
+    flex: none;
+    margin-top: 0.2em;
+  }
+  .survey-item {
+    padding: 14px 16px 16px;
+    min-width: 0;
+  }
+  .survey-item legend {
+    float: left;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 12px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .likert {
+    clear: both;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .likert-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .likert-option:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--surface-alt);
+    font-weight: 600;
+  }
+  .likert-option input {
+    margin: 0;
+    flex: none;
+  }
+  .survey-submit {
+    width: 100%;
+    min-height: 48px;
+  }
+}

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { supabase } from '../lib/supabaseClient'
 
-const CONSENT_VERSION = '2026-12-v3'
+const CONSENT_VERSION = '2026-11-v2'
 
 function StudyEntry({ onStarted, onLogin }) {
     const [step, setStep] = useState('consent')
@@ -86,11 +86,11 @@ function StudyEntry({ onStarted, onLogin }) {
 
             <p><strong>Questions.</strong> Researcher: Jerlisa Williams, M.S. Computer Science, Full Sail University, jcwilliams14@student.fullsail.edu. You may print or save this page for your records.</p>
 
-            <label style={{ display: 'block', margin: '12px 0' }}>
+            <label className="consent-check">
                 <input type="checkbox" checked={isAdult} onChange={(e) => setIsAdult(e.target.checked)} />{' '}
                 I am 18 years of age or older.
             </label>
-            <label style={{ display: 'block', margin: '12px 0' }}>
+            <label className="consent-check">
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{' '}
                 I have read this information and I agree to take part.
             </label>

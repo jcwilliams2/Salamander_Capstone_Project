@@ -74,17 +74,21 @@ function VoteControls({ userId, bookId, initialVote = 0 }) {
     return (
         <div style={{ display: 'flex', gap: '8px' }}>
             <button
+                className="vote-btn"
                 onClick={() => castVote(1)}
                 disabled={loading}
                 aria-label="Upvote"
+                aria-pressed={vote === 1}
                 style={buttonStyle}
             >
                 <ThumbUPIcon active={vote === 1} />
             </button>
             <button
+                className="vote-btn"
                 onClick={() => castVote(-1)}
                 disabled={loading}
                 aria-label="Downvote"
+                aria-pressed={vote === -1}
                 style={buttonStyle}
             >
                 <ThumbDownIcon active={vote === -1} />

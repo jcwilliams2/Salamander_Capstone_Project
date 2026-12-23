@@ -23,14 +23,7 @@ function Cover({ url, title }) {
 function BookGrid({ books, userId, showWhy }) {
 
     return (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '40px 16px',
-                textAlign: 'center',
-            }}
-        >
+        <div className="book-grid" style={{ textAlign: 'center' }}>
             {books.map((book) => (
                 <div key={book.id}>
                     <BookLink id={book.id}>
@@ -60,37 +53,43 @@ function Pager({ page, totalPages, onGo }) {
 }
 
 function GenreChips({ options, selected, onToggle, onClear }) {
+    const [open, setOpen] = useState(() => !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 600px)').matches))
     if (options.length === 0) return null
     return (
         <div style={{ margin: '3px 0 27px' }}>
-            <div
-                role="group"
-                aria-label="Filter by genre"
-                style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}
-            >
-                {options.map(({ genre, count }) => {
-                    const active = selected.includes(genre)
-                    return (
-                        <button
-                            key={genre}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => onToggle(genre)}
-                            style={{ 
-                                padding: '4px 12px',
-                                borderRadius: '999px',
-                                cursor: 'pointer',
-                                border: active ? '2px solid var(--primary)' : '1px solid var(--border)',
-                                background: active ? 'var(--primary)' : 'transparent',
-                                color: active ? 'var(--text-on-primary)' : 'inherit',
-                                fontWeight: active ? 600 : 400,
-                            }}
-                        >
-                            {active ? '✓ ' : ''}{genre} ({count})
-                        </button>
-                    )
-                })}
-            </div>
+            <details className="genre-filter" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+                <summary>Filter by genre{selected.length > 0 ? ` (${selected.length} selected)` : ''}</summary>
+                <div
+                    role="group"
+                    aria-label="Filter by genre"
+                    className="genre-chips"
+                    style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center' }}
+                >
+                    {options.map(({ genre, count }) => {
+                        const active = selected.includes(genre)
+                        return (
+                            <button
+                                key={genre}
+                                type="button"
+                                className="genre-chip"
+                                aria-pressed={active}
+                                onClick={() => onToggle(genre)}
+                                style={{ 
+                                    padding: '4px 12px',
+                                    borderRadius: '999px',
+                                    cursor: 'pointer',
+                                    border: active ? '2px solid var(--primary)' : '1px solid var(--border)',
+                                    background: active ? 'var(--primary)' : 'transparent',
+                                    color: active ? 'var(--text-on-primary)' : 'inherit',
+                                    fontWeight: active ? 600 : 400,
+                                }}
+                            >
+                                {active ? '✓ ' : ''}{genre} ({count})
+                            </button>
+                        )
+                    })}
+                </div>
+            </details>
             {selected.length > 0 && (
                 <p style={{ marginTop: '12px' }}>
                     Filtering by: <strong>{selected.join(', ')}</strong>{' '}
@@ -237,12 +236,12 @@ function RequestPrompt({ query, userId, auto, onAdded }) {
         <div style={{ border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', maxWidth: '640px', margin: '16px auto', textAlign: 'center' }}>
             <p>
                 {auto
-                    ? "This book isn't in the Salamander catalog yet. We found matches elsewhere. Which one would you like to add?"
+                    ? "This book isn't in the Salamander catsalog yet. We found matches elsewhere. Which one would you like to add?"
                     : "We found other books matching your search that aren't in the catalog yet. Add the one you meant."}
             </p>
-            <div style={{ display: 'flex', flexWrap: "wrap", gap: '16px', justifyContent: 'center', marginTop: '16px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'center', marginTop: '16px' }}>
                 {candidates.map((c) => (
-                    <div key={c.isbn} style={{ width: '170px', marginBottom: '8px' }}>
+                    <div key={c.isbn} style={{ flex: '1 1 140px', maxWidth: '170px', marginBottom: '8px' }}>
                         <Cover url={c.cover_url} title={c.title} />
                         <div style={{ margin: '5px auto 2px' }}><strong>{c.title}</strong></div>
                         <div style={{ marginBottom: '6px' }}>{c.author}</div>
@@ -422,7 +421,8 @@ function CatalogPage({ userId, showWhy }) {
                 aria-label="Search the catalog"
                 value={query}
                 onChange={handleQuery}
-                style={{ width: '60%', padding: '8px', marginBottom: '16px', marginTop: '3px' }}
+                className="catalog-search"
+                style={{ padding: '8px', marginBottom: '16px', marginTop: '3px' }}
             />
 
             <GenreChips options={genreOptions} selected={selected} onToggle={toggleGenre} onClear={clearGenres} />

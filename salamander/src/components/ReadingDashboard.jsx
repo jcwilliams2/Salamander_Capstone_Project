@@ -269,6 +269,7 @@ function ReadingDashboard({ userId, showGoal = true }) {
     }
 
     const isMonthView = view === 'month'
+    const narrowScreen = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(max-width: 600px)').matches)
     const chartData = isMonthView ? monthData(dates, cursor.y, cursor.m) : yearData(dates)
     const total = chartData.reduce((sum, r) => sum + r.count, 0)
     const heading = monthName(cursor.y, cursor.m)
@@ -358,7 +359,7 @@ function ReadingDashboard({ userId, showGoal = true }) {
                         <ResponsiveContainer width="100%" height={240}>
                             <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
                                 <CartesianGrid vertical={false} stroke={GRID} />
-                                <XAxis dataKey="label" interval={0} tick={axisTick} axisLine={false} tickLine={false} />
+                                <XAxis dataKey="label" interval={narrowScreen ? 'preserveStartEnd' : 0} minTickGap={isMonthView ? 8 : 14} tick={axisTick} axisLine={false} tickLine={false} />
                                 <YAxis allowDecimals={false} domain={[0, (max) => Math.max(max, 1)]} tick={axisTick} axisLine={false} tickLine={false} width={28} />
                                 <Tooltip
                                     {...tooltipProps}

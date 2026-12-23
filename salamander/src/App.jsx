@@ -17,6 +17,7 @@ import BookPage from './components/BookPage'
 import ComparePage from './components/ComparePage'
 import StudyEntry from './components/StudyEntry'
 import SurveyPage from './components/SurveyPage'
+import StudyProgress from './components/StudyProgress'
 import DigestBanner from './components/DigestBanner'
 import SettingsPage from './components/SettingsPage'
 import AdminPage from './components/AdminPage'
@@ -47,7 +48,9 @@ function App() {
   const [armChecked, setArmChecked] = useState(false)
   const requestId = useRef(0)
   const navigate = useNavigate()
-  const onHome = useLocation().pathname === '/'
+  const pathname = useLocation().pathname
+  const onHome = pathname === '/'
+  const onSurvey = pathname === '/survey'
   const userId = session?.user.id
   const isAnonymous = Boolean(session?.user.is_anonymous)
   const armReady = !isAnonymous || armChecked
@@ -117,6 +120,23 @@ function App() {
       .catch((err) => console.error('Failed to load recommendations', err))
       // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, armReady, onboardingComplete, onHome])
+
+  useEffect(() => {
+    if (!session || !isAnonymous || !armReady || !onboardingComplete || !onSurvey) return
+    if (recommendations.length > 0) return
+
+    const mine = ++requestId.current
+    fetch(`${API}/recommendations/personalized/${session.user.id}?explore=${EXPLORE_LEVELS[explore].value}`)
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !Array.isArray(data?.recommendations)) {
+          throw new Error(`Unexpected response (${res.status})`)
+        }
+        if (mine === requestId.current) setRecommendations(data.recommendations)
+      })
+      .catch((err) => console.error('Failed to load recommendations for survey', err))
+    //eslint-disabled-next-line react-hooks/exhaustive-deps
+  }, [session, isAnonymous, armReady, onboardingComplete, onSurvey])
 
   useEffect(() => {
     if (isAnonymous) applyTheme(DEFAULT_THEME)
@@ -242,7 +262,7 @@ function App() {
           <Route path="/book/:id" element={<BookPage userId={session.user.id} showWhy={!isAnonymous} canCompare={!isAnonymous} canFlag={!isAnonymous} />} />
           {!isAnonymous && <Route path="/compare" element={<ComparePage />} />}
           <Route path="/history" element={<ReadingDashboard userId={session.user.id} showGoal={!isAnonymous} />} />
-          <Route path="/survey" element={<SurveyPage userId={session.user.id} />} />
+          <Route path="/survey" element={<SurveyPage userId={session.user.id} recommendations={recommendations} />} />
           <Route path="/login" element={<ReturnTo />} />
           <Route path="/signup" element={<ReturnTo />} />
           <Route path="/admin" element={<AdminPage admin={admin} user={session.user} />} />
@@ -251,6 +271,8 @@ function App() {
           <Route path="/admin/overview" element={<AdminOverview admin={admin} session={session} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+
+        {isAnonymous && !onSurvey && <StudyProgress userId={session.user.id} />}
       </div>
     )
 }

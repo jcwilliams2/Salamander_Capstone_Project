@@ -1,6 +1,7 @@
 import { API } from '../lib/api'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { loadDraft, saveDraft, clearDraft } from '../lib/surveyDraft'
 
 
 const SCALE = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree']
@@ -31,10 +32,34 @@ function shuffled(list) {
     return copy
 }
 
-function SurveyPage({ userId }) {
+function RecsReminder({ books }) {
+    const list = (books || []).filter((b) => b.id)
+    if (list.length === 0) return null
+    return (
+        <details className="survey-recs">
+            <summary>Look at my recommendations again ({list.length})</summary>
+            <ul className="survey-recs-strip">
+                {list.map((b) => (
+                    <li key={b.id}>
+                        {b.cover_url
+                            ? <img src={b.cover_url} alt="" loading="lazy" />
+                            : <div className="survey-recs-nocover">No cover</div>}
+                        <span className="t">{b.title}</span>
+                        <span className="a">{b.author}</span>
+                    </li>
+                ))}
+            </ul>
+        </details>
+    )
+}
+
+const ITEM_IDS = ITEMS.map((item) => item.id)
+
+function SurveyPage({ userId, recommendations = [] }) {
     const [progress, setProgress] = useState(null)
-    const [items] = useState(() => shuffled(ITEMS))
-    const [answers, setAnswers] = useState({})
+    const [draft] = useState(() => loadDraft(userId, ITEM_IDS))
+    const [items] = useState(() => (draft ? draft.order.map((id) => ITEMS.find((item) => item.id === id)) : shuffled(ITEMS)))
+    const [answers, setAnswers] = useState(() => draft?.answers ?? {})
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
     const [done, setDone] = useState(false)
@@ -49,6 +74,10 @@ function SurveyPage({ userId }) {
             })
     }, [userId])
 
+    useEffect(() => {
+        saveDraft(userId, items.map((item) => item.id), answers)
+    }, [userId, items, answers])
+
     async function submit(e) {
         e.preventDefault()
         setBusy(true)
@@ -61,7 +90,8 @@ function SurveyPage({ userId }) {
             })
             const data = await res.json().catch(() => ({}))
             if (!res.ok) throw new Error(data.detail || 'Could not submit your answers.')
-            setDone(true)
+            clearDraft(userId)
+                setDone(true)
         } catch (err) {
             setError(err.message)
         } finally {
@@ -98,19 +128,21 @@ function SurveyPage({ userId }) {
     const complete = Object.keys(answers).length === items.length
 
     return (
-        <form onSubmit={submit} style={{ maxWidth: '720px', margin: '0 auto', textAlign: 'left' }}>
+        <form onSubmit={submit} className="survey-form">
             <h2 style={{ textAlign: 'center' }}>A few questions</h2>
             <p>
                 Think about the books recommended to you in this app. For each statement, choose how much you agree.
                 There are no right or wrong answers.
             </p>
+            <RecsReminder books={recommendations} />
+            <p className="field-hint survey-saved-note">Your answers are saved on this device while you work, so you can leave this page and come back.</p>
 
             {items.map((item, index) => (
-                <fieldset key={item.id} style={{ margin: '16px 0', border: '1px solid var(--border)', borderRadius: '8px' }}>
+                <fieldset key={item.id} className="survey-item">
                     <legend>{index + 1}. {item.text}</legend>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                    <div className="likert">
                         {SCALE.map((label, i) => (
-                            <label key={label}>
+                            <label key={label} className="likert-option">
                                 <input
                                     type="radio"
                                     name={item.id}
@@ -127,7 +159,7 @@ function SurveyPage({ userId }) {
 
             {error && <p style={{ color: 'var(--danger)' }}>{error}</p>}
             <div style={{ textAlign: 'center' }}>
-                <button type="submit" disabled={!complete || busy}>
+                <button type="submit" className="survey-submit" disabled={!complete || busy}>
                     {busy ? 'Submitting...' : 'Submit'}
                 </button>
                 {!complete && <p>{items.length - Object.keys(answers).length} questions left</p>}

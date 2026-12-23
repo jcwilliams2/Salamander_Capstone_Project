@@ -17,16 +17,7 @@ function Cover({ url, title }) {
 
 function BookCardGrid({ books, userId, onStatusChange }) {
     return (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))',
-                gap: '48px 24px',
-                maxWidth: '1240px',
-                margin: '0 auto',
-                textAlign: 'center',
-            }}
-        >
+        <div className="book-card-grid">
             {books.map((book) => (
                 <div 
                     key={book.id || book.isbn} 
