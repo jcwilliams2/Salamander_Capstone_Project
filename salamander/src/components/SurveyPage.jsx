@@ -1,27 +1,9 @@
 import { API } from '../lib/api'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { loadDraft, saveDraft, clearDraft } from '../lib/surveyDraft'
+import { ALL_ITEMS, EVALUATION_ITEMS, ITEM_IDS, PROFILE_ITEMS, scaleFor } from '../lib/surveyItems'
 
-
-const SCALE = ['Strongly disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly agree']
-
-const ITEMS = [
-    { id: 'r1', text: 'The books recommended to me matched my reading interests.' },
-    { id: 'r2', text: 'I would be interested in reading many of the recommended books.' },
-    { id: 'r3', text: 'The recommendations fit the tastes I told the app about.' },
-    { id: 'n1', text: 'The app recommended books I had not heard of before.' },
-    { id: 'n2', text: "The recommendations introduced me to authors or genres I don't usually read." },
-    { id: 'n3', text: 'I discovered books I would not have found on my own.' },
-    { id: 'd1', text: 'The recommended books covered a variety of genres and topics.' },
-    { id: 'd2', text: 'The recommended books were by a variety of different authors.' },
-    { id: 'd3', text: 'The recommendations felt too similar to each other.' },
-    { id: 'd4', text: 'The list offered a good mix of familiar and unfamiliar books.' },
-    { id: 's1', text: 'Overall, I am satisfied with the recommendations I received.' },
-    { id: 's2', text: 'The recommendations helped me decide what to read next.' },
-    { id: 's3', text: 'I would use an app like this to find books to read.' },
-    { id: 'attn', text: 'To show you are paying attention, please select "Agree" for this item.' },
-]
 
 function shuffled(list) {
     const copy = [...list]
@@ -53,12 +35,10 @@ function RecsReminder({ books }) {
     )
 }
 
-const ITEM_IDS = ITEMS.map((item) => item.id)
-
 function SurveyPage({ userId, recommendations = [] }) {
     const [progress, setProgress] = useState(null)
     const [draft] = useState(() => loadDraft(userId, ITEM_IDS))
-    const [items] = useState(() => (draft ? draft.order.map((id) => ITEMS.find((item) => item.id === id)) : shuffled(ITEMS)))
+    const [items] = useState(() => (draft ? draft.order.map((id) => ALL_ITEMS.find((item) => item.id === id)) : [...shuffled(EVALUATION_ITEMS), ...PROFILE_ITEMS]))
     const [answers, setAnswers] = useState(() => draft?.answers ?? {})
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState('')
@@ -91,7 +71,7 @@ function SurveyPage({ userId, recommendations = [] }) {
             const data = await res.json().catch(() => ({}))
             if (!res.ok) throw new Error(data.detail || 'Could not submit your answers.')
             clearDraft(userId)
-                setDone(true)
+            setDone(true)
         } catch (err) {
             setError(err.message)
         } finally {
@@ -137,24 +117,32 @@ function SurveyPage({ userId, recommendations = [] }) {
             <RecsReminder books={recommendations} />
             <p className="field-hint survey-saved-note">Your answers are saved on this device while you work, so you can leave this page and come back.</p>
 
-            {items.map((item, index) => (
-                <fieldset key={item.id} className="survey-item">
-                    <legend>{index + 1}. {item.text}</legend>
-                    <div className="likert">
-                        {SCALE.map((label, i) => (
-                            <label key={label} className="likert-option">
-                                <input
-                                    type="radio"
-                                    name={item.id}
-                                    value={i + 1}
-                                    checked={answers[item.id] === i + 1}
-                                    onChange={() => setAnswers((prev) => ({ ...prev, [item.id]: i + 1 }))}
-                                />{' '}
-                                {label}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
+            {items.map((item, index) =>(
+                <Fragment key={item.id}>
+                    {item.id === PROFILE_ITEMS[0].id && (
+                        <div className="survey-profile-intro">
+                            <h3>About your reading</h3>
+                            <p>These last questions are about you, not the app. Choose the answer that fits you best.</p>
+                        </div>
+                    )}
+                    <fieldset className="survey-item">
+                        <legend>{index + 1}. {item.text}</legend>
+                        <div className="likert">
+                            {scaleFor(item).map((label, i) => (
+                                <label key={label} className="likert-option">
+                                    <input
+                                        type="radio"
+                                        name={item.id}
+                                        value={i + 1}
+                                        checked={answers[item.id] === i + 1}
+                                        onChange={() => setAnswers((prev) => ({ ...prev, [item.id]: i + 1}))}
+                                    />{' '}
+                                    {label}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                </Fragment>
             ))}
 
             {error && <p style={{ color: 'var(--danger)' }}>{error}</p>}

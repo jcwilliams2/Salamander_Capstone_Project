@@ -1,7 +1,7 @@
 import os
 import secrets
 import re
-from fastapi import FastAPI, HTTPException, Header, Depends, Body
+from fastapi import FastAPI, HTTPException, Header, Depends, Body, BackgroundTasks
 from admin_access import authorize, permissions_for, bearer_token
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -38,6 +38,8 @@ from explain import explain_book, catalog_similarities
 from compare import compare_books, book_vector
 from ingest import genre_support, embedding_model, generate_embedding, build_embedding_text
 from book_flags import validate_flag, MAX_OPEN_FLAGS
+from survey_items import answers_are_valid
+from study_log import build_impression_row
 from themes import shared_themes, contrast_themes
 from auth_login import looks_like_email, find_email_for_username, password_login
 from supabase_client import supabase
@@ -816,7 +818,6 @@ def genre_seed_feed(user_id, n, explore):
     return genre_seed_recommend(genres, genre_centroids, n=n, explore=explore, exclude_ids=logged)
 
 STUDY_MIN_RATED = 10
-SURVEY_ITEM_IDS = ["r1", "r2", "r3", "n1", "n2", "n3", "d1", "d2", "d3", "d4", "s1", "s2", "s3", "attn"]
 
 def count_rated(user_id):
     votes = {r["book_id"] for r in supabase.table("feedback").select("book_id").eq("user_id", user_id).execute().data}
@@ -837,7 +838,7 @@ def submit_survey(request: SurveyRequest):
     assigned = supabase.table("participant_assignments").select("assigned_at").eq("user_id", request.user_id).execute().data
     if not assigned:
         raise HTTPException(status_code=403, detail="Not a study participant.")
-    if set(request.answers) != set(SURVEY_ITEM_IDS) or any(not 1 <= v <= 5 for v in request.answers.values()):
+    if not answers_are_valid(request.answers):
         raise HTTPException(status_code=400, detail="Please answer every question.")
     if supabase.table("survey_responses").select("user_id").eq("user_id", request.user_id).execute().data:
         raise HTTPException(status_code=409, detail="Your survey has already been submitted.")
@@ -859,20 +860,38 @@ def submit_survey(request: SurveyRequest):
 def logged_book_ids(user_id):
     return [r["book_id"] for r in supabase.table("reading_status").select("book_id").eq("user_id", user_id).execute().data]
 
+def log_impression(user_id, arm, kind, recs, explore, strategy, source):
+    try:
+        status_rows = supabase.table("reading_status").select("book_id, status").eq("user_id", user_id).execute().data
+        vote_rows = supabase.table("feedback").select("book_id, vote").eq("user_id", user_id).execute().data
+        supabase.table("study_impressions").insert(
+            build_impression_row(user_id, arm, kind, recs, explore, strategy, source, status_rows, vote_rows)
+        ).execute()
+    except Exception as e:
+        print(f"study impression not logged: {e}")
+
 @app.get("/recommendations/personalized/{user_id}")
-def get_personalized_feed(user_id: str, explore: float = 0.0, strategy: str = "hybrid"):
-    if get_study_arm(user_id) == "A":
+def get_personalized_feed(user_id: str, background_tasks: BackgroundTasks, explore: float = 0.0, strategy: str = "hybrid"):
+    arm = get_study_arm(user_id)
+    if arm == "A":
         explore = STUDY_AUTO_EXPLORE
+    source = "model"
     recs = recommend_with_strategy(user_id, n=12, explore=explore, strategy=strategy)
     if not recs:
+        source = "genre_seed"
         recs = genre_seed_feed(user_id, n=12, explore=explore)
     if not recs:
+        source = "fallback"
         recs = no_preference_fallback(15, exclude_ids=logged_book_ids(user_id))
     return {"recommendations": recs}
 
 @app.get("/recommendations/diversity/{user_id}")
-def get_diversity_feed(user_id: str):
-    return {"suggestions": diversity_suggestions(user_id, n=8)}
+def get_diversity_feed(user_id: str, background_tasks: BackgroundTasks):
+    suggestions = diversity_suggestions(user_id, n= 8)
+    arm = get_study_arm(user_id)
+    if arm:
+        background_tasks.add_task(log_impression, user_id, arm, "diversity", suggestions, None, None, "diversity")
+    return {"suggestions": suggestions}
 
 @app.get("/catalog/search")
 def catalog_search(q: str = "", user_id: str | None = None):
