@@ -883,6 +883,8 @@ def get_personalized_feed(user_id: str, background_tasks: BackgroundTasks, explo
     if not recs:
         source = "fallback"
         recs = no_preference_fallback(15, exclude_ids=logged_book_ids(user_id))
+    if arm:
+        background_tasks.add_task(log_impression, user_id, arm, "personalized", recs, explore, strategy, source)
     return {"recommendations": recs}
 
 @app.get("/recommendations/diversity/{user_id}")
