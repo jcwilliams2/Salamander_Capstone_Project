@@ -1,5 +1,6 @@
-KINDS = ("personalized", "diversity")
+KINDS = ("personalized", "diversity", "checkpoint")
 
+CHECKPOINTS = (1, 2, 3, 5, 7, 10)
 
 def history_snapshot(status_rows, vote_rows):
     votes = {r["book_id"]: r["vote"] for r in vote_rows}
@@ -10,6 +11,10 @@ def history_snapshot(status_rows, vote_rows):
         if book_id not in seen:
             seen[book_id] = {"b": str(book_id), "s": None, "v": vote}
     return sorted(seen.values(), key=lambda item: item["b"])
+
+
+def checkpoint_due(n_logged, already_saved):
+    return n_logged in CHECKPOINTS and n_logged not in already_saved
 
 
 def shown_ids(recs):

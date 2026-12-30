@@ -39,7 +39,7 @@ from compare import compare_books, book_vector
 from ingest import genre_support, embedding_model, generate_embedding, build_embedding_text
 from book_flags import validate_flag, MAX_OPEN_FLAGS
 from survey_items import answers_are_valid
-from study_log import build_impression_row
+from study_log import CHECKPOINTS, build_impression_row, checkpoint_due, history_snapshot
 from themes import shared_themes, contrast_themes
 from auth_login import looks_like_email, find_email_for_username, password_login
 from supabase_client import supabase
@@ -183,13 +183,14 @@ class FeedbackRequest(BaseModel):
     vote: int
 
 @app.post("/feedback")
-def record_feedback(request: FeedbackRequest):
+def record_feedback(request: FeedbackRequest, background_tasks: BackgroundTasks):
     result = supabase.table("feedback").upsert({
         "user_id": request.user_id,
         "book_id": request.book_id,
         "vote": request.vote,
     }, on_conflict="user_id,book_id").execute()
     invalidate_user_centroids(request.user_id)
+    background_tasks.add_task(log_checkpoint, request.user_id)
     return {"success": True}
 
 class LoginRequest(BaseModel):
@@ -218,7 +219,7 @@ class ReadingStatusRequest(BaseModel):
     status: str
 
 @app.post("/reading-status")
-def update_reading_status(request: ReadingStatusRequest):
+def update_reading_status(request: ReadingStatusRequest, background_tasks: BackgroundTasks):
     now = datetime.now(timezone.utc).isoformat()
     existing_rows = (supabase.table("reading_status")
                         .select("status, started_at, finished_at, progress_percent, current_page")
@@ -241,6 +242,7 @@ def update_reading_status(request: ReadingStatusRequest):
         row["finished_at"] = existing.get("finished_at") or now
     supabase.table("reading_status").upsert(row, on_conflict="user_id,book_id").execute()
     invalidate_user_centroids(request.user_id)
+    background_tasks.add_task(log_checkpoint, request.user_id)
     return {"success": True}
 
 class ReadingProgressRequest(BaseModel):
@@ -869,6 +871,39 @@ def log_impression(user_id, arm, kind, recs, explore, strategy, source):
         ).execute()
     except Exception as e:
         print(f"study impression not logged: {e}")
+
+def feed_with_source(user_id, explore, strategy):
+    source = "model"
+    recs = recommend_with_strategy(user_id, n=12, explore=explore, strategy=strategy)
+    if not recs:
+        source = "genre_seed"
+        recs = genre_seed_feed(user_id, n=12, explore=explore)
+    if not recs:
+        source = "fallback"
+        recs = no_preference_fallback(15, exclude_ids=logged_book_ids(user_id))
+    return recs, source
+
+def log_checkpoint(user_id):
+    try:
+        arm = get_study_arm(user_id)
+        if not arm:
+            return
+        status_rows = supabase.table("reading_status").select("book_id, status").eq("user_id", user_id).execute().data
+        vote_rows = supabase.table("feedback").select("book_id, vote").eq("user_id", user_id).execute().data
+        n_logged = len(history_snapshot(status_rows, vote_rows))
+        if n_logged not in CHECKPOINTS:
+            return
+        saved = {r["n_logged"] for r in (supabase.table("study_impressions").select("n_logged")
+                    .eq("user_id", user_id).eq("kind", "checkpoint").execute().data)}
+        if not checkpoint_due(n_logged, saved):
+            return
+        recs, source = feed_with_source(user_id, STUDY_AUTO_EXPLORE, "hybrid")
+        supabase.table("study_impressions").insert(
+            build_impression_row(user_id, arm, "checkpoint", recs, STUDY_AUTO_EXPLORE, "hybrid", source,
+                                    status_rows, vote_rows)
+        ).execute()
+    except Exception as e:
+        print(f"study checkpoint not logged: {e}")
 
 @app.get("/recommendations/personalized/{user_id}")
 def get_personalized_feed(user_id: str, background_tasks: BackgroundTasks, explore: float = 0.0, strategy: str = "hybrid"):
