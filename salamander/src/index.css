@@ -190,6 +190,7 @@ option:checked {
   font-size: 44px;
   letter-spacing: -1px;
   margin: 0 0 24px;
+  line-height: 1.2;
   @media (max-width: 1024px) {
     font-size: 32px;
   }
