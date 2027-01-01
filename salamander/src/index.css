@@ -227,6 +227,18 @@ option:checked {
 .landing-button-secondary:hover {
   background: var(--surface-alt);
 }
+.landing-study {
+  max-width: 420px;
+  margin: 24px auto 0;
+}
+.landing-study p {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.landing-study .landing-button {
+  font-size: 1em;
+}
 .landing section {
   margin-bottom: 40px;
 }

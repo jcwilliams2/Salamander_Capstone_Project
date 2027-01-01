@@ -30,7 +30,7 @@ function BookCard({ book, rank }) {
     )
 }
 
-function LandingPage({ signedIn = false }) {
+function LandingPage({ signedIn = false, onStudy }) {
     const [state, setState] = useState({ status: 'loading', data: null })
 
     useEffect(() => {
@@ -72,6 +72,15 @@ function LandingPage({ signedIn = false }) {
                     )}
                     
                 </p>
+
+                {!signedIn && onStudy && (
+                    <div className="landing-study">
+                        <p>Salamander is also part of a university research study. Taking part is voluntary.</p>
+                        <button type="button" className="landing-button landing-button-secondary" onClick={onStudy}>
+                            Take part in the study
+                        </button>
+                    </div>
+                )}
             </section>
 
             {status === 'loading' && <p style={{ color: 'var(--text-muted)' }}>Loading books...</p>}

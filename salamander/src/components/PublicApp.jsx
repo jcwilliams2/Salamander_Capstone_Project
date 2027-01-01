@@ -26,7 +26,7 @@ function PublicApp({ onStudy }) {
             </nav>
 
             <Routes>
-                <Route path="/" element={<LandingPage />} />
+                <Route path="/" element={<LandingPage onStudy={onStudy} />} />
                 <Route path="/login" element={<Login onSuccess={() => {}} switchToSignup={() => navigate({ pathname: '/signup', search })} />} />
                 <Route path="/signup" element={<Signup onSuccess={() => {}} switchToLogin={() => navigate({ pathname: '/login', search })} />} />
                 <Route path="/forgot-password" element={<ForgotPassword />} />
